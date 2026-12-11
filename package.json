@@ -1,0 +1,10 @@
+{
+  "name": "neon-blur-overdrive",
+  "version": "1.0.0",
+  "description": "Arcade Combat Racing 3D - NEON BLUR: OVERDRIVE",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve .",
+    "dev": "python -m http.server 5500"
+  }
+}

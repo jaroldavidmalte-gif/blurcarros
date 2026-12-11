@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEON BLUR: OVERDRIVE</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#070913" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="gameCanvas"></canvas>
+    <div id="lockReticle" class="hidden"></div>
+
+    <!-- HUD superior -->
+    <div id="hud" class="hidden">
+      <div class="hud-panel hud-top-left">
+        <div class="pos-badge">
+          <span id="posVal">1</span>
+          <small id="posTotal">/6</small>
+        </div>
+        <div class="race-stats">
+          <div><span class="label">VUELTA</span><strong id="lapVal">1/3</strong></div>
+          <div><span class="label">TIEMPO</span><strong id="timeVal">00:00.0</strong></div>
+          <div><span class="label">FANS</span><strong id="fansVal">0</strong> <span id="comboVal" style="color:var(--amber);font-weight:900;">x1</span></div>
+          <div><span class="label">CASCO</span><strong id="hullVal" style="color:var(--emerald);">100%</strong></div>
+        </div>
+      </div>
+
+      <div class="hud-panel hud-top-center">
+        <div class="speed-box">
+          <strong id="speedVal">0</strong>
+          <small>KM/H</small>
+        </div>
+        <div class="nitro-wrap">
+          <div class="nitro-header">
+            <span>NITRO [SHIFT]</span>
+            <span id="nitroPct">100%</span>
+          </div>
+          <div class="nitro-track">
+            <div id="nitroFill"></div>
+          </div>
+        </div>
+        <div id="statusBanner" class="status-banner"></div>
+      </div>
+
+      <div class="hud-top-right">
+        <canvas id="minimapCanvas" width="124" height="124"></canvas>
+        <div class="hud-btns">
+          <button id="audioToggleBtn" class="mini-btn" type="button">🔊 SFX</button>
+          <button id="garageBtn" class="mini-btn" type="button">GARAJE</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="killFeed"></div>
+
+    <!-- Ranuras de potenciadores -->
+    <div id="powerupHud" class="hidden">
+      <div class="slot" data-slot="0">
+        <span class="slot-key">[1]</span>
+        <span class="slot-icon" id="slotIcon0">-</span>
+        <span class="slot-name" id="slotName0">VACÍO</span>
+      </div>
+      <div class="slot" data-slot="1">
+        <span class="slot-key">[2]</span>
+        <span class="slot-icon" id="slotIcon1">-</span>
+        <span class="slot-name" id="slotName1">VACÍO</span>
+      </div>
+      <div class="slot" data-slot="2">
+        <span class="slot-key">[3]</span>
+        <span class="slot-icon" id="slotIcon2">-</span>
+        <span class="slot-name" id="slotName2">VACÍO</span>
+      </div>
+      <button id="fireBtn" class="fire-btn" type="button">DISPARAR [ESPACIO]</button>
+    </div>
+
+    <!-- Controles táctiles -->
+    <div id="touchHud" class="hidden">
+      <div class="touch-group">
+        <button id="touchLeft" class="touch-btn" type="button">◀</button>
+        <button id="touchRight" class="touch-btn" type="button">▶</button>
+      </div>
+      <div class="touch-group">
+        <button id="touchBrake" class="touch-btn" type="button">FRENO</button>
+        <button id="touchDrift" class="touch-btn primary" type="button">DERRAPE</button>
+        <button id="touchNitro" class="touch-btn nitro" type="button">NITRO</button>
+        <button id="touchGas" class="touch-btn primary" type="button">GAS</button>
+      </div>
+    </div>
+
+    <!-- Menú principal / Garaje -->
+    <div id="menuOverlay" class="overlay">
+      <div class="menu-card">
+        <div class="menu-header">
+          <div>
+            <div class="eyebrow">ARCADE COMBAT RACING 3D</div>
+            <h1>NEON <span>BLUR</span>: OVERDRIVE</h1>
+          </div>
+          <div class="menu-top-controls">
+            <button id="menuAudioBtn" class="pill-btn" type="button">🔊 Audio: ON</button>
+          </div>
+        </div>
+
+        <p class="lead">
+          Elige tu máquina en la plataforma 3D, recoge potenciadores en el asfalto, encadena derrapes y saltos para subir tu multiplicador de Fans y destroza rivales en combates callejeros a toda velocidad.
+        </p>
+
+        <div id="vehicleGrid" class="vehicle-grid"></div>
+
+        <div class="color-picker-row">
+          <span style="font-size:12px;font-weight:800;color:#cbd5f5;">PINTURA NEÓN:</span>
+          <div id="colorSwatches" class="color-swatches"></div>
+        </div>
+
+        <div class="controls-bar">
+          <span><strong>W/↑</strong> Acelerar</span>
+          <span><strong>S/↓</strong> Frenar/Reversa</span>
+          <span><strong>A/D o ←/→</strong> Girar</span>
+          <span><strong>Espacio</strong> Usar Potenciador (S+Espacio atrás)</span>
+          <span><strong>Shift</strong> Nitro</span>
+          <span><strong>C / V</strong> Derrape</span>
+          <span><strong>1-3 / Q</strong> Ranura</span>
+        </div>
+
+        <button id="playBtn" class="play-btn" type="button">INICIAR CARRERA</button>
+      </div>
+    </div>
+
+    <!-- Fin de carrera -->
+    <div id="endOverlay" class="overlay hidden">
+      <div class="menu-card end-card">
+        <div class="eyebrow">CARRERA COMPLETADA</div>
+        <h2 id="endTitle">¡1° LUGAR!</h2>
+        <p id="endSummary" class="lead"></p>
+        <div id="standingsList" class="standings-list"></div>
+        <div class="end-actions">
+          <button id="rematchBtn" class="play-btn" type="button">CORRER DE NUEVO</button>
+          <button id="backGarageBtn" class="pill-btn large" type="button">GARAJE</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

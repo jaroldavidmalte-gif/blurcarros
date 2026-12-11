@@ -1,0 +1,10 @@
+{
+  "name": "NEON BLUR: OVERDRIVE",
+  "short_name": "NeonBlur",
+  "description": "Juego de carreras arcade y combate vehicular en 3D estilo Blur.",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#070913",
+  "theme_color": "#00f0ff"
+}
